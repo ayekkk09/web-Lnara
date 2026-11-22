@@ -9,10 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+
 <script>
   const CONFIG = {
     SUPABASE_URL: 'https://jirpvqzuqfliyetrwhhb.supabase.co/rest/v1/',
-    SUPABASE_ANON_KEY: 'sb_publishable_ox24CR1J-vpWO5jMv9tJqA_200a9jhH'   
+    SUPABASE_ANON_KEY: 'sb_publishable_ox24CR1J-vpWO5jMv9tJqA_200a9jhH'
   };
 </script>
 
@@ -128,6 +129,9 @@ td .sub-n{display:block;color:var(--muted);font-size:12px}
 .b-ok{background:#e1f3ec;color:var(--ok)}
 .b-warn{background:#fcf0d6;color:var(--warn)}
 .b-bad{background:#fbe1e7;color:var(--bad)}
+.idchip{font:600 11.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:var(--pink-100);color:var(--mauve-d);border:1px solid var(--pink-300);border-radius:8px;padding:3px 9px;cursor:pointer;transition:.15s}
+.idchip:hover{background:var(--pink-200)}
+.idchip.copied{background:#e1f3ec;color:var(--ok);border-color:#b9e0d0}
 .in{color:var(--ok);font-weight:600}
 .out{color:var(--bad);font-weight:600}
 .row-act{display:flex;gap:6px;justify-content:flex-end}
@@ -382,7 +386,7 @@ dialog::backdrop{background:rgba(32,20,24,.45)}
     </div>
     <div class="card flush">
       <div class="filters">
-        <input type="search" id="rwSearch" placeholder="Cari barang atau catatan…" aria-label="Cari transaksi">
+        <input type="search" id="rwSearch" placeholder="Cari ID, barang, atau catatan…" aria-label="Cari transaksi">
         <select id="rwTipe" aria-label="Filter jenis">
           <option value="">Semua jenis</option>
           <option value="masuk">Barang masuk</option>
@@ -394,7 +398,7 @@ dialog::backdrop{background:rgba(32,20,24,.45)}
       <div class="tw">
         <table>
           <thead><tr>
-            <th>Tanggal</th><th>Barang</th><th>Jenis</th><th class="num">Jumlah</th><th>Catatan</th><th>Dicatat</th>
+            <th>ID transaksi</th><th>Tanggal</th><th>Barang</th><th>Jenis</th><th class="num">Jumlah</th><th>Catatan</th><th>Dicatat</th>
           </tr></thead>
           <tbody id="rwBody"></tbody>
         </table>
@@ -433,6 +437,7 @@ const todayStr = () => dateStr(new Date());
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return dateStr(d); };
 const fmtDate = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}); };
 const fmtTime = iso => new Date(iso).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}).replace('.', ':');
+const shortId = id => String(id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
 const statusOf = r => r.stok_akhir <= 0 ? 'habis' : (r.stok_akhir <= r.stok_minimum ? 'menipis' : 'aman');
 const STATUS = {
   aman:    {label:'Aman',    cls:'b-ok'},
@@ -504,6 +509,16 @@ function friendlyError(e) {
   return msg || 'Terjadi kesalahan tak terduga.';
 }
 
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch { return false; }
+}
+
 function downloadCSV(filename, head, rows) {
   const q = v => {
     let s = String(v ?? '');
@@ -564,8 +579,9 @@ const remote = {
     return data;
   },
   async addTransaksi(t) {
-    const {error} = await sb.from('transaksi').insert(t);
+    const {data, error} = await sb.from('transaksi').insert(t).select('id').single();
     if (error) throw error;
+    return data.id;
   }
 };
 
@@ -617,8 +633,10 @@ const local = {
       const stok = sumTrx(trx, t.barang_id, 'masuk') - sumTrx(trx, t.barang_id, 'keluar');
       if (t.jumlah > stok) throw {code: 'P0001', message: `Stok tidak cukup. Stok saat ini ${stok}, jumlah keluar ${t.jumlah}.`};
     }
-    trx.push({id: uid(), ...t, created_at: new Date().toISOString()});
+    const row = {id: uid(), ...t, created_at: new Date().toISOString()};
+    trx.push(row);
     LS.set(KT, trx);
+    return row.id;
   }
 };
 
@@ -739,7 +757,7 @@ function filteredRiwayat() {
   const q = $('#rwSearch').value.trim().toLowerCase(), tipe = $('#rwTipe').value;
   const dari = $('#rwDari').value, sampai = $('#rwSampai').value;
   return state.riwayat.filter(t => {
-    const hay = `${t.barang?.kode || ''} ${t.barang?.nama || ''} ${t.catatan || ''}`.toLowerCase();
+    const hay = `${t.id || ''} ${shortId(t.id)} ${t.barang?.kode || ''} ${t.barang?.nama || ''} ${t.catatan || ''}`.toLowerCase();
     return (!q || hay.includes(q)) && (!tipe || t.tipe === tipe) && (!dari || t.tanggal >= dari) && (!sampai || t.tanggal <= sampai);
   });
 }
@@ -749,6 +767,7 @@ function renderRiwayat() {
   $('#rwBody').innerHTML = list.map(t => {
     const masuk = t.tipe === 'masuk';
     return `<tr>
+      <td><button class="idchip" type="button" data-copy="${esc(t.id)}" title="${esc(t.id)} — klik untuk menyalin">${esc(shortId(t.id))}</button></td>
       <td style="white-space:nowrap">${fmtDate(t.tanggal)}</td>
       <td><strong>${esc(t.barang?.nama || '(barang dihapus)')}</strong><span class="sub-n">${esc(t.barang?.kode || '')}</span></td>
       <td><span class="badge ${masuk ? 'b-ok' : 'b-bad'}">${masuk ? 'Masuk' : 'Keluar'}</span></td>
@@ -756,7 +775,7 @@ function renderRiwayat() {
       <td>${esc(t.catatan || '—')}</td>
       <td style="white-space:nowrap;color:var(--muted)">${fmtTime(t.created_at)}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="6" class="empty">${state.riwayat.length ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi.'}</td></tr>`;
+  }).join('') || `<tr><td colspan="7" class="empty">${state.riwayat.length ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi.'}</td></tr>`;
 
   const masuk = list.filter(t => t.tipe === 'masuk').reduce((a, t) => a + t.jumlah, 0);
   const keluar = list.filter(t => t.tipe === 'keluar').reduce((a, t) => a + t.jumlah, 0);
@@ -957,8 +976,8 @@ ft.addEventListener('submit', async ev => {
   const btn = $('#btnSaveTrx');
   setBusy(btn, true);
   try {
-    await db.addTransaksi({barang_id: b.id, tipe, jumlah: n, tanggal: tgl, catatan: cat || null});
-    toast('Transaksi tersimpan, stok diperbarui.');
+    const tid = await db.addTransaksi({barang_id: b.id, tipe, jumlah: n, tanggal: tgl, catatan: cat || null});
+    toast(`Transaksi tersimpan (ID ${shortId(tid)}), stok diperbarui.`);
     $('#trJumlah').value = ''; $('#trCatatan').value = '';
     setErrors(ft, {});
     await loadAll();
@@ -978,6 +997,14 @@ ft.addEventListener('submit', async ev => {
 $('#brSearch').addEventListener('input', renderBarang);
 ['#rwSearch', '#rwTipe', '#rwDari', '#rwSampai'].forEach(s => $(s).addEventListener('input', renderRiwayat));
 
+$('#rwBody').addEventListener('click', async e => {
+  const b = e.target.closest('.idchip');
+  if (!b) return;
+  const ok = await copyText(b.dataset.copy);
+  if (ok) { b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1200); toast('ID transaksi disalin.'); }
+  else toast('Gagal menyalin. ID lengkap: ' + b.dataset.copy, 'err');
+});
+
 $('#exRekap').addEventListener('click', () => {
   downloadCSV(`rekap-stok-${todayStr()}.csv`,
     ['Kode', 'Nama', 'Kategori', 'Satuan', 'Total Masuk', 'Total Keluar', 'Stok Akhir', 'Harga Beli', 'Nilai Stok', 'Status'],
@@ -985,8 +1012,8 @@ $('#exRekap').addEventListener('click', () => {
 });
 $('#exRiwayat').addEventListener('click', () => {
   downloadCSV(`riwayat-transaksi-${todayStr()}.csv`,
-    ['Tanggal', 'Kode', 'Nama Barang', 'Jenis', 'Jumlah', 'Satuan', 'Catatan'],
-    filteredRiwayat().map(t => [t.tanggal, t.barang?.kode || '', t.barang?.nama || '', t.tipe, t.jumlah, t.barang?.satuan || '', t.catatan || '']));
+    ['ID Transaksi', 'Tanggal', 'Kode', 'Nama Barang', 'Jenis', 'Jumlah', 'Satuan', 'Catatan'],
+    filteredRiwayat().map(t => [t.id, t.tanggal, t.barang?.kode || '', t.barang?.nama || '', t.tipe, t.jumlah, t.barang?.satuan || '', t.catatan || '']));
 });
 
 $('#btnSeed').addEventListener('click', async () => {
