@@ -17,6 +17,7 @@
   };
 </script>
 
+
 <style>
 :root{
   --logo-bg:#f4dde7; --pink-50:#fff7f9; --pink-100:#fbeaf0; --pink-200:#f5d7e2; --pink-300:#eab6c9;
@@ -151,6 +152,113 @@ dialog::backdrop{background:rgba(32,20,24,.45)}
 #toast.err{background:var(--bad)}
 #toast.ok{background:var(--mauve-d)}
 
+/* ---------- dashboard analitik ---------- */
+.dash-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+.live i::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ok);opacity:0;animation:ping 2s ease-out infinite}
+.live.poll i{background:var(--warn)}
+.live.poll i::after{border-color:var(--warn)}
+@keyframes ping{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.range{display:inline-flex;background:var(--pink-100);border-radius:12px;padding:3px;gap:2px}
+.range button{border:0;background:transparent;padding:8px 15px;border-radius:9px;font:500 12.5px 'Poppins',sans-serif;color:var(--muted);cursor:pointer;transition:.15s}
+.range button:hover{color:var(--ink)}
+.range button.on{background:#fff;color:var(--mauve-d);box-shadow:0 2px 8px -3px rgba(109,59,98,.45)}
+.range button:focus-visible{outline:2px solid var(--mauve);outline-offset:1px}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:0 10px 30px -22px rgba(109,59,98,.45);display:flex;gap:14px;align-items:flex-start;min-width:0}
+.kpi .ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--pink-100);color:var(--mauve)}
+.kpi .ic svg{width:22px;height:22px}
+.kpi.warn .ic{background:#fcf0d6;color:var(--warn)}
+.kpi .kb{min-width:0}
+.kpi .lb{font-size:12px;color:var(--muted)}
+.kpi .vl{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:34px;line-height:1.12;margin:2px 0 6px;transform-origin:left center;word-break:break-word}
+.kpi .vl small{font:400 13px 'Poppins',system-ui,sans-serif;color:var(--muted)}
+.kpi .vl.bump{animation:bump .9s ease}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.07);color:var(--mauve)}100%{transform:scale(1)}}
+.kpi .sb{font-size:12px;color:var(--muted)}
+.kpi .sb2{font-size:12px;color:var(--muted);margin-top:3px}
+.delta{display:inline-block;font-weight:600;font-size:11.5px;padding:1px 8px;border-radius:999px;margin-right:4px}
+.delta.up{background:#e1f3ec;color:var(--ok)}
+.delta.down{background:#fbe1e7;color:var(--bad)}
+.delta.flat{background:var(--pink-100);color:var(--muted)}
+
+.dgrid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.dgrid.two{grid-template-columns:1fr 1fr}
+.dgrid>*{min-width:0}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 10px 30px -22px rgba(109,59,98,.45)}
+.dcard .dh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:14px;flex-wrap:wrap}
+.dcard h3{margin:0;font-size:23px}
+.dsub{font-size:12px;color:var(--muted)}
+
+.chartwrap{position:relative}
+.chartwrap svg{display:block;width:100%;height:auto;overflow:visible}
+.chartwrap text{font-family:'Poppins',system-ui,sans-serif;font-size:11px;fill:var(--muted)}
+.chartwrap text.dc-l{font-size:11px}
+.chartwrap text.dc-v{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:25px;fill:var(--ink)}
+.gl{stroke:#f3e4eb;stroke-width:1}
+.ln{fill:none;stroke:var(--mauve);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ln.anim{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards}
+.ar.anim{opacity:0;animation:fadein .9s .35s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+.pt{fill:#fff;stroke:var(--mauve);stroke-width:2}
+.hv{stroke:var(--pink-300);stroke-width:1.5;stroke-dasharray:3 3;visibility:hidden}
+.hd{fill:#fff;stroke:var(--mauve);stroke-width:3;visibility:hidden}
+.hit{fill:transparent;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.45;padding:9px 12px;border-radius:10px;white-space:nowrap;opacity:0;transform:translate(-50%,-125%);transition:opacity .12s;z-index:5}
+.tip b{display:block;font-weight:600;margin-bottom:1px}
+.tip span{display:block;opacity:.75}
+.tip.on{opacity:1}
+.chart-empty{min-height:230px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--pink-300);border-radius:14px;background:#fffafb;padding:20px}
+.chart-empty b{display:block;color:var(--mauve-d);font-weight:600;margin-bottom:4px}
+
+.bars{display:grid;gap:15px}
+.brow .bt{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+.brow .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.brow .bv{white-space:nowrap;font-weight:600;color:var(--mauve-d)}
+.brow .bs{font-size:11.5px;color:var(--muted);margin-top:4px}
+.rk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;background:var(--pink-100);color:var(--mauve-d);font-size:11px;font-weight:600;margin-right:8px}
+.brow:first-child .rk{background:var(--mauve);color:#fff}
+.track{height:10px;border-radius:999px;background:var(--pink-100);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mauve),#d86f92);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+.donut{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.donut svg{width:190px;height:190px;flex:none}
+.donut svg.anim{animation:fadein .7s ease both}
+.legend{display:grid;gap:11px;flex:1;min-width:160px}
+.lg{display:flex;align-items:flex-start;gap:10px;font-size:12.5px}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none;margin-top:4px}
+.lg .ln2{min-width:0;flex:1}
+.lg .ln2 small{display:block;color:var(--muted);font-size:11.5px}
+.lg .pc{font-weight:600;white-space:nowrap}
+
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.feed li{display:flex;align-items:center;gap:11px;padding:9px 8px;border-radius:12px}
+.feed li.fresh{animation:fresh 2.6s ease}
+@keyframes fresh{0%{background:#fbe1ee}100%{background:transparent}}
+.feed .dot{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:16px}
+.feed .dot.in{background:#e1f3ec;color:var(--ok)}
+.feed .dot.out{background:#fbe1e7;color:var(--bad)}
+.feed .ft{min-width:0;flex:1}
+.feed .ft b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .ft small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .fq{font-weight:600;font-size:13px;white-space:nowrap}
+.feed .feed-empty{display:block;text-align:center;color:var(--muted);padding:30px 8px;font-size:13px}
+
+@media (max-width:980px){.dgrid,.dgrid.two{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .kpis{grid-template-columns:1fr}
+  .kpi .vl{font-size:30px}
+  .dash-tools{width:100%}
+  .range{flex:1}
+  .range button{flex:1;padding:8px 6px}
+  .dcard{padding:16px}
+  .donut svg{width:170px;height:170px}
+}
+@media (prefers-reduced-motion:reduce){.ln.anim,.ar.anim,.live i::after,.kpi .vl.bump,.feed li.fresh,.donut svg.anim{animation:none!important;opacity:1}.ln.anim{stroke-dasharray:none;stroke-dashoffset:0}}
+
 @media (max-width:760px){
   .stats{grid-template-columns:repeat(2,1fr)}
   .w2{grid-column:1/-1}
@@ -189,7 +297,8 @@ dialog::backdrop{background:rgba(32,20,24,.45)}
 </header>
 
 <nav class="tabs" id="tabs" aria-label="Menu utama">
-  <button class="tab active" data-tab="rekap" type="button">Rekap Stok</button>
+  <button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
+  <button class="tab" data-tab="rekap" type="button">Rekap Stok</button>
   <button class="tab" data-tab="barang" type="button">Data Barang</button>
   <button class="tab" data-tab="transaksi" type="button">Catat Transaksi</button>
   <button class="tab" data-tab="riwayat" type="button">Riwayat</button>
@@ -203,8 +312,80 @@ dialog::backdrop{background:rgba(32,20,24,.45)}
   </div>
   <div id="banner" class="banner" role="alert" hidden></div>
 
+  <!-- ====================== DASHBOARD ANALITIK ====================== -->
+  <section class="view" id="v-dashboard">
+    <div class="head">
+      <div>
+        <h2>Dashboard Analitik</h2>
+        <p class="sub">Ringkasan penjualan dan stok yang berubah otomatis setiap ada transaksi baru.</p>
+      </div>
+      <div class="dash-tools">
+        <span class="live" id="livePill" role="status"><i></i><span id="liveText">Live</span></span>
+        <div class="range" id="range" role="group" aria-label="Periode data">
+          <button type="button" data-days="7" aria-pressed="false">7 hari</button>
+          <button type="button" data-days="14" aria-pressed="false">14 hari</button>
+          <button type="button" data-days="30" class="on" aria-pressed="true">30 hari</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <article class="kpi">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/></svg></div>
+        <div class="kb">
+          <div class="lb">Total Penjualan</div>
+          <div class="vl" id="kpiOmzet">Rp0</div>
+          <div class="sb" id="kpiOmzetSub"></div>
+          <div class="sb2" id="kpiOmzetSub2"></div>
+        </div>
+      </article>
+      <article class="kpi">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <div class="kb">
+          <div class="lb">Laba Kotor</div>
+          <div class="vl" id="kpiLaba">Rp0</div>
+          <div class="sb" id="kpiLabaSub"></div>
+          <div class="sb2" id="kpiLabaSub2"></div>
+        </div>
+      </article>
+      <article class="kpi warn">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.5L12 12.5l8.7-5M12 12.5V21"/></svg></div>
+        <div class="kb">
+          <div class="lb">Produk Perlu Restock</div>
+          <div class="vl" id="kpiRestock">0</div>
+          <div class="sb" id="kpiRestockSub"></div>
+          <div class="sb2" id="kpiRestockSub2"></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="dgrid">
+      <section class="dcard">
+        <div class="dh"><h3>Tren Penjualan Harian</h3><span class="dsub" id="trendSub"></span></div>
+        <div class="chartwrap" id="chTrend"></div>
+      </section>
+      <section class="dcard">
+        <div class="dh"><h3>Transaksi Terbaru</h3><span class="dsub">Muncul langsung</span></div>
+        <ul class="feed" id="feed"></ul>
+      </section>
+    </div>
+
+    <div class="dgrid two">
+      <section class="dcard">
+        <div class="dh"><h3>Produk Terlaris</h3><span class="dsub">Berdasarkan unit terjual</span></div>
+        <div id="chTop"></div>
+      </section>
+      <section class="dcard">
+        <div class="dh"><h3>Penjualan per Kategori</h3><span class="dsub">Porsi dari total penjualan</span></div>
+        <div id="chCat"></div>
+      </section>
+    </div>
+
+    <p class="note">Penjualan dihitung dari transaksi barang keluar dikali harga jual saat transaksi dicatat. Laba kotor = penjualan dikurangi harga beli.</p>
+  </section>
+
   <!-- ====================== REKAP STOK ====================== -->
-  <section class="view" id="v-rekap">
+  <section class="view" id="v-rekap" hidden>
     <div class="head">
       <div>
         <h2>Rekap Stok</h2>
@@ -570,11 +751,14 @@ const remote = {
     if (error) throw error;
   },
   async riwayat() {
-    const {data, error} = await sb.from('transaksi')
-      .select('id,tipe,jumlah,tanggal,catatan,created_at,barang(kode,nama,satuan)')
+    const base = 'id,tipe,jumlah,tanggal,catatan,created_at,barang_id,barang(kode,nama,satuan)';
+    const run = cols => sb.from('transaksi').select(cols)
       .order('tanggal', {ascending: false})
       .order('created_at', {ascending: false})
       .limit(1000);
+    let {data, error} = await run(base + ',harga_jual_satuan,harga_beli_satuan');
+    // Jika schema.sql terbaru belum dijalankan, kolom harga belum ada: pakai harga barang saat ini
+    if (error && (error.code === '42703' || /harga_(jual|beli)_satuan/.test(error.message || ''))) ({data, error} = await run(base));
     if (error) throw error;
     return data;
   },
@@ -633,7 +817,8 @@ const local = {
       const stok = sumTrx(trx, t.barang_id, 'masuk') - sumTrx(trx, t.barang_id, 'keluar');
       if (t.jumlah > stok) throw {code: 'P0001', message: `Stok tidak cukup. Stok saat ini ${stok}, jumlah keluar ${t.jumlah}.`};
     }
-    const row = {id: uid(), ...t, created_at: new Date().toISOString()};
+    const bb = LS.get(KB).find(x => x.id === t.barang_id);
+    const row = {id: uid(), ...t, harga_jual_satuan: bb ? bb.harga_jual : null, harga_beli_satuan: bb ? bb.harga_beli : null, created_at: new Date().toISOString()};
     trx.push(row);
     LS.set(KT, trx);
     return row.id;
@@ -661,6 +846,7 @@ async function loadAll() {
       total_keluar: Number(r.total_keluar), stok_akhir: Number(r.stok_akhir)
     }));
     state.riwayat = riwayat;
+    live.last = new Date();
     hideBanner();
     renderAll();
   } catch (e) {
@@ -670,7 +856,7 @@ async function loadAll() {
 }
 
 function renderAll() {
-  renderStats(); renderKategoriFilter(); renderRekap(); renderBarang(); renderTrxSelect(); renderRiwayat();
+  renderStats(); renderKategoriFilter(); renderRekap(); renderBarang(); renderTrxSelect(); renderRiwayat(); renderDashboard();
 }
 
 function renderStats() {
@@ -731,8 +917,9 @@ function renderBarang() {
 
 function renderTrxSelect() {
   const sel = $('#trBarang'), cur = sel.value;
-  sel.innerHTML = '<option value="">— Pilih barang —</option>' + state.rekap.map(r =>
+  const opts = '<option value="">— Pilih barang —</option>' + state.rekap.map(r =>
     `<option value="${esc(r.id)}">${esc(r.kode)} — ${esc(r.nama)} (stok ${num(r.stok_akhir)} ${esc(r.satuan)})</option>`).join('');
+  if (sel.dataset.opts !== opts) { sel.innerHTML = opts; sel.dataset.opts = opts; }
   sel.value = cur;
   if (sel.value !== cur) sel.value = '';
   updateHint();
@@ -788,6 +975,7 @@ function renderRiwayat() {
 function switchTab(name) {
   $$('.tab').forEach(t => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-current', on ? 'page' : 'false'); });
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + name);
+  if (name === 'dashboard') renderDashboard(); // ukur ulang lebar grafik setelah tampil
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) switchTab(t.dataset.tab); });
@@ -1035,6 +1223,339 @@ $('#btnSeed').addEventListener('click', async () => {
 });
 
 /* =====================================================================
+   Dashboard Analitik (real-time)
+   ===================================================================== */
+const dash = {days: 30, sig: {}, seen: null, w: 0};
+const live = {mode: 'local', last: null};
+const PALETTE = ['#8b4f7d', '#d86f92', '#f09a7c', '#e3c27d', '#8fb9a3', '#b7a3c9'];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const compact = n => {
+  const a = Math.abs(n);
+  const f = (v, s) => String(Math.round(v * 10) / 10).replace('.', ',') + s;
+  if (a >= 1e9) return f(n / 1e9, ' M');
+  if (a >= 1e6) return f(n / 1e6, ' jt');
+  if (a >= 1e3) return f(n / 1e3, ' rb');
+  return String(Math.round(n));
+};
+const parseDay = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const shortDay = s => parseDay(s).toLocaleDateString('id-ID', {day: 'numeric', month: 'short'});
+const longDay = s => parseDay(s).toLocaleDateString('id-ID', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+
+/* ---------- perhitungan data ---------- */
+function dashData() {
+  const N = dash.days;
+  const bMap = new Map(state.rekap.map(r => [r.id, r]));
+  const days = Array.from({length: N}, (_, i) => ({d: daysAgo(N - 1 - i), rev: 0, profit: 0, units: 0, n: 0}));
+  const idx = new Map(days.map((x, i) => [x.d, i]));
+  const curStart = daysAgo(N - 1), prevStart = daysAgo(2 * N - 1);
+  const cur = {rev: 0, profit: 0, units: 0, n: 0}, prev = {rev: 0, profit: 0};
+  const prod = new Map(), cat = new Map();
+
+  for (const t of state.riwayat) {
+    if (t.tipe !== 'keluar') continue;
+    const b = bMap.get(t.barang_id);
+    const jual = Number(t.harga_jual_satuan ?? b?.harga_jual ?? 0);
+    const beli = Number(t.harga_beli_satuan ?? b?.harga_beli ?? 0);
+    const rev = jual * t.jumlah, profit = (jual - beli) * t.jumlah;
+    const i = idx.get(t.tanggal);
+    if (i === undefined) {
+      if (t.tanggal >= prevStart && t.tanggal < curStart) { prev.rev += rev; prev.profit += profit; }
+      continue;
+    }
+    const day = days[i];
+    day.rev += rev; day.profit += profit; day.units += t.jumlah; day.n++;
+    cur.rev += rev; cur.profit += profit; cur.units += t.jumlah; cur.n++;
+
+    const key = t.barang_id || t.barang?.kode || '?';
+    const p = prod.get(key) || {id: key, nama: t.barang?.nama || b?.nama || '(barang dihapus)', units: 0, rev: 0};
+    p.units += t.jumlah; p.rev += rev; prod.set(key, p);
+    const cn = b?.kategori || 'Lainnya';
+    cat.set(cn, (cat.get(cn) || 0) + rev);
+  }
+
+  const top = [...prod.values()].sort((a, c) => c.units - a.units || c.rev - a.rev).slice(0, 5);
+
+  let cats = [...cat.entries()].map(([name, rev]) => ({name, rev})).filter(c => c.rev > 0).sort((a, c) => c.rev - a.rev);
+  if (cats.length > 6) {
+    const rest = cats.slice(5).reduce((a, c) => a + c.rev, 0);
+    cats = [...cats.slice(0, 5), {name: 'Kategori lain', rev: rest}];
+  }
+
+  const crit = state.rekap.filter(r => statusOf(r) !== 'aman').sort((a, c) => a.stok_akhir - c.stok_akhir);
+  const restock = {
+    count: crit.length,
+    habis: crit.filter(r => statusOf(r) === 'habis').length,
+    menipis: crit.filter(r => statusOf(r) === 'menipis').length,
+    names: crit.slice(0, 2).map(r => r.nama)
+  };
+  const recent = [...state.riwayat].sort((a, c) => String(c.created_at).localeCompare(String(a.created_at))).slice(0, 6);
+  return {days, cur, prev, top, cats, restock, recent, bMap};
+}
+
+function deltaChip(c, p) {
+  if (p <= 0) return `<span class="delta flat">${c > 0 ? 'Baru' : '–'}</span>`;
+  const d = (c - p) / p * 100;
+  if (Math.abs(d) < 0.05) return '<span class="delta flat">0%</span>';
+  return `<span class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1).replace('.', ',')}%</span>`;
+}
+
+function setKpi(id, html) {
+  const el = $('#' + id);
+  if (el.dataset.v === html) return;
+  const first = el.dataset.v === undefined;
+  el.dataset.v = html;
+  el.innerHTML = html;
+  if (!first) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+
+const emptyChart = (a, b) => `<div class="chart-empty"><div><b>${esc(a)}</b>${esc(b)}</div></div>`;
+
+/* ---------- kurva halus (monotone cubic, tidak melewati nilai data) ---------- */
+function smoothPath(p) {
+  const n = p.length;
+  if (n < 2) return `M${p[0][0]},${p[0][1]}`;
+  const dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
+    if (s > 9) { const k = 3 / Math.sqrt(s); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+  }
+  let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += ` C${(p[i][0] + h).toFixed(1)},${(p[i][1] + t[i] * h).toFixed(1)} ${(p[i + 1][0] - h).toFixed(1)},${(p[i + 1][1] - t[i + 1] * h).toFixed(1)} ${p[i + 1][0].toFixed(1)},${p[i + 1][1].toFixed(1)}`;
+  }
+  return d;
+}
+
+function niceScale(max) {
+  const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / mag;
+  const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
+  return {step, top: Math.ceil(max / step) * step};
+}
+
+/* ---------- grafik 1: tren penjualan harian (line/area) ---------- */
+function renderTrend(D) {
+  const wrap = $('#chTrend');
+  const N = D.days.length, total = D.cur.rev;
+  $('#trendSub').textContent = `${N} hari terakhir · total ${rupiah(total)}`;
+  if (total <= 0) {
+    wrap.innerHTML = emptyChart('Belum ada penjualan pada periode ini.', 'Catat transaksi barang keluar, grafik akan muncul otomatis.');
+    wrap._geo = null;
+    return;
+  }
+  const W = Math.max(300, wrap.clientWidth || 640), H = W >= 600 ? 340 : 270;
+  const L = 52, R = 14, T = 14, B = 32, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...D.days.map(x => x.rev));
+  const {step, top} = niceScale(max);
+  const x = i => L + i * iw / (N - 1);
+  const y = v => T + ih - (v / top) * ih;
+  const pts = D.days.map((d, i) => [x(i), y(d.rev)]);
+
+  const sig = JSON.stringify(D.days.map(d => d.rev));
+  const anim = dash.sig.trend !== sig;
+  dash.sig.trend = sig;
+
+  let grid = '';
+  const ticks = Math.round(top / step);
+  for (let k = 0; k <= ticks; k++) {
+    const v = k * step, yy = y(v).toFixed(1);
+    grid += `<line class="gl" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/><text x="${L - 8}" y="${(+yy + 4).toFixed(1)}" text-anchor="end">${v === 0 ? '0' : compact(v)}</text>`;
+  }
+  const every = Math.ceil(N / 7);
+  let xl = '';
+  D.days.forEach((d, i) => {
+    if ((N - 1 - i) % every === 0) xl += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(shortDay(d.d))}</text>`;
+  });
+  const dots = N <= 14 ? pts.map(p => `<circle class="pt" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6"/>`).join('') : '';
+  const line = smoothPath(pts);
+  const area = `${line} L${pts[N - 1][0].toFixed(1)},${(T + ih).toFixed(1)} L${pts[0][0].toFixed(1)},${(T + ih).toFixed(1)} Z`;
+
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Grafik garis penjualan harian ${N} hari terakhir, total ${esc(rupiah(total))}">
+    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b4f7d" stop-opacity=".30"/><stop offset="1" stop-color="#8b4f7d" stop-opacity="0"/></linearGradient></defs>
+    ${grid}
+    <path class="ar${anim ? ' anim' : ''}" d="${area}" fill="url(#gArea)"/>
+    <path class="ln${anim ? ' anim' : ''}" pathLength="1" d="${line}"/>
+    ${dots}${xl}
+    <line class="hv" id="hvLine" x1="0" x2="0" y1="${T}" y2="${T + ih}"/>
+    <circle class="hd" id="hvDot" r="5.5" cx="0" cy="0"/>
+    <rect class="hit" x="${L}" y="${T}" width="${iw}" height="${ih}"/>
+  </svg><div class="tip" id="trendTip"></div>`;
+  wrap._geo = {W, L, iw, N, pts, days: D.days};
+}
+
+/* ---------- grafik 2: produk terlaris (bar horizontal) ---------- */
+function renderTop(D) {
+  const el = $('#chTop');
+  if (!D.top.length) { el.innerHTML = emptyChart('Belum ada produk terjual.', 'Produk terlaris akan tampil setelah ada barang keluar.'); return; }
+  const max = D.top[0].units;
+  const sig = JSON.stringify(D.top.map(p => [p.id, p.units]));
+  const anim = dash.sig.top !== sig;
+  dash.sig.top = sig;
+  el.innerHTML = '<div class="bars">' + D.top.map((p, i) => {
+    const w = (p.units / max * 100).toFixed(1);
+    return `<div class="brow">
+      <div class="bt"><span class="nm"><span class="rk">${i + 1}</span>${esc(p.nama)}</span><span class="bv">${num(p.units)} unit</span></div>
+      <div class="track"><div class="fill" data-w="${w}" style="width:${anim ? 0 : w}%"></div></div>
+      <div class="bs">Penjualan ${esc(rupiah(p.rev))}</div>
+    </div>`;
+  }).join('') + '</div>';
+  if (anim) requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.fill').forEach(f => { f.style.width = f.dataset.w + '%'; })));
+}
+
+/* ---------- grafik 3: komposisi per kategori (donut) ---------- */
+function renderCat(D) {
+  const el = $('#chCat');
+  if (!D.cats.length) { el.innerHTML = emptyChart('Belum ada penjualan.', 'Komposisi kategori akan tampil setelah ada barang keluar.'); return; }
+  const total = D.cats.reduce((a, c) => a + c.rev, 0);
+  const sig = JSON.stringify(D.cats);
+  const anim = dash.sig.cat !== sig;
+  dash.sig.cat = sig;
+  const R = 70, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = D.cats.map((c, i) => {
+    const len = c.rev / total * C;
+    const gap = D.cats.length > 1 ? Math.min(3, len * 0.25) : 0;
+    const vis = Math.max(len - gap, 0.01);
+    const pct = c.rev / total * 100;
+    const s = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${PALETTE[i % PALETTE.length]}" stroke-width="26" stroke-dasharray="${vis.toFixed(2)} ${(C - vis).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)"><title>${esc(c.name)}: ${esc(rupiah(c.rev))} (${pct.toFixed(1).replace('.', ',')}%)</title></circle>`;
+    off += len;
+    return s;
+  }).join('');
+  const legend = D.cats.map((c, i) => {
+    const pct = c.rev / total * 100;
+    return `<div class="lg"><i style="background:${PALETTE[i % PALETTE.length]}"></i><span class="ln2">${esc(c.name)}<small>${esc(rupiah(c.rev))}</small></span><span class="pc">${pct < 1 ? '<1' : Math.round(pct)}%</span></div>`;
+  }).join('');
+  el.innerHTML = `<div class="donut">
+    <svg class="${anim ? 'anim' : ''}" viewBox="0 0 200 200" role="img" aria-label="Diagram donat penjualan per kategori">
+      <circle cx="100" cy="100" r="${R}" fill="none" stroke="#f7e8ef" stroke-width="26"/>
+      ${segs}
+      <text class="dc-l" x="100" y="94" text-anchor="middle">Total</text>
+      <text class="dc-v" x="100" y="120" text-anchor="middle">${esc(compact(total))}</text>
+    </svg>
+    <div class="legend">${legend}</div>
+  </div>`;
+}
+
+/* ---------- daftar transaksi terbaru ---------- */
+function renderFeed(D) {
+  const ul = $('#feed');
+  if (!D.recent.length) { ul.innerHTML = '<li class="feed-empty">Belum ada transaksi.</li>'; if (!dash.seen) dash.seen = new Set(); return; }
+  const first = dash.seen === null;
+  if (first) dash.seen = new Set();
+  ul.innerHTML = D.recent.map(t => {
+    const masuk = t.tipe === 'masuk';
+    const b = D.bMap.get(t.barang_id);
+    const fresh = !first && !dash.seen.has(t.id);
+    const satuan = t.barang?.satuan || b?.satuan || '';
+    return `<li class="${fresh ? 'fresh' : ''}">
+      <span class="dot ${masuk ? 'in' : 'out'}" aria-hidden="true">${masuk ? '+' : '−'}</span>
+      <span class="ft"><b>${esc(t.barang?.nama || b?.nama || '(barang dihapus)')}</b><small>${esc(shortDay(t.tanggal))} · ${esc(fmtTime(t.created_at))} · ID ${esc(shortId(t.id))}</small></span>
+      <span class="fq ${masuk ? 'in' : 'out'}">${masuk ? '+' : '−'}${num(t.jumlah)} ${esc(satuan)}</span>
+    </li>`;
+  }).join('');
+  D.recent.forEach(t => dash.seen.add(t.id));
+}
+
+/* ---------- gabungkan semuanya ---------- */
+function renderDashboard() {
+  const D = dashData(), N = dash.days;
+  const vs = `vs ${N} hari sebelumnya`;
+  setKpi('kpiOmzet', esc(rupiah(D.cur.rev)));
+  $('#kpiOmzetSub').innerHTML = `${deltaChip(D.cur.rev, D.prev.rev)} ${vs}`;
+  $('#kpiOmzetSub2').textContent = `${num(D.cur.units)} unit terjual · ${num(D.cur.n)} transaksi`;
+
+  setKpi('kpiLaba', esc(rupiah(D.cur.profit)));
+  $('#kpiLabaSub').innerHTML = `${deltaChip(D.cur.profit, D.prev.profit)} ${vs}`;
+  const margin = D.cur.rev > 0 ? D.cur.profit / D.cur.rev * 100 : 0;
+  $('#kpiLabaSub2').textContent = `Margin laba ${margin.toFixed(1).replace('.', ',')}% dari penjualan`;
+
+  setKpi('kpiRestock', `${num(D.restock.count)} <small>dari ${num(state.rekap.length)} produk</small>`);
+  $('#kpiRestockSub').textContent = `${num(D.restock.habis)} habis · ${num(D.restock.menipis)} menipis`;
+  $('#kpiRestockSub2').textContent = D.restock.count
+    ? 'Perlu restock: ' + D.restock.names.join(', ') + (D.restock.count > 2 ? ` +${D.restock.count - 2} lainnya` : '')
+    : (state.rekap.length ? 'Semua stok dalam kondisi aman' : 'Belum ada barang');
+
+  renderTrend(D); renderTop(D); renderCat(D); renderFeed(D);
+  renderLive();
+}
+
+/* ---------- indikator & pembaruan real-time ---------- */
+function renderLive() {
+  const p = $('#livePill');
+  if (!p) return;
+  const t = live.last ? live.last.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit', second: '2-digit'}).replace(/\./g, ':') : '–';
+  p.classList.toggle('poll', live.mode === 'poll');
+  const label = live.mode === 'poll' ? 'Auto-refresh 10 dtk' : (USE_SUPABASE ? 'Live' : 'Live · mode demo');
+  $('#liveText').textContent = `${label} · diperbarui ${t}`;
+}
+
+let refreshTimer;
+function scheduleRefresh() { clearTimeout(refreshTimer); refreshTimer = setTimeout(loadAll, 250); }
+
+function startLive() {
+  if (USE_SUPABASE) {
+    live.mode = 'poll';
+    try {
+      sb.channel('lnara-live')
+        .on('postgres_changes', {event: '*', schema: 'public', table: 'transaksi'}, scheduleRefresh)
+        .on('postgres_changes', {event: '*', schema: 'public', table: 'barang'}, scheduleRefresh)
+        .subscribe(status => { live.mode = status === 'SUBSCRIBED' ? 'live' : 'poll'; renderLive(); });
+    } catch (e) { console.warn('Realtime tidak aktif, memakai auto-refresh.', e); }
+  } else {
+    // Mode demo: ikut berubah jika tab lain di browser yang sama mencatat transaksi
+    window.addEventListener('storage', e => { if (e.key === KB || e.key === KT) scheduleRefresh(); });
+  }
+  // Jaring pengaman: tetap segarkan tiap 10 detik walau Realtime belum diaktifkan
+  setInterval(() => { if (!document.hidden) loadAll(); }, 10000);
+}
+
+function initDashboard() {
+  $('#range').addEventListener('click', e => {
+    const b = e.target.closest('button[data-days]');
+    if (!b) return;
+    dash.days = Number(b.dataset.days);
+    $$('#range button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    renderDashboard();
+  });
+
+  const wrap = $('#chTrend');
+  const hide = () => {
+    const l = $('#hvLine'), d = $('#hvDot'), t = $('#trendTip');
+    if (l) l.style.visibility = 'hidden';
+    if (d) d.style.visibility = 'hidden';
+    if (t) t.classList.remove('on');
+  };
+  wrap.addEventListener('pointermove', e => {
+    const g = wrap._geo, svg = wrap.querySelector('svg');
+    if (!g || !svg) return;
+    const r = svg.getBoundingClientRect(), sc = (r.width / g.W) || 1;
+    const px = (e.clientX - r.left) / sc;
+    const i = clamp(Math.round((px - g.L) / (g.iw / (g.N - 1))), 0, g.N - 1);
+    const [x, y] = g.pts[i], d = g.days[i];
+    const line = $('#hvLine'), dot = $('#hvDot'), tip = $('#trendTip');
+    line.setAttribute('x1', x); line.setAttribute('x2', x); line.style.visibility = 'visible';
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.style.visibility = 'visible';
+    tip.innerHTML = `<b>${esc(longDay(d.d))}</b>${esc(rupiah(d.rev))}<span>${num(d.units)} unit · ${num(d.n)} transaksi</span>`;
+    tip.style.left = clamp(x * sc, 90, Math.max(90, r.width - 90)) + 'px';
+    tip.style.top = (y * sc) + 'px';
+    tip.classList.add('on');
+  });
+  wrap.addEventListener('pointerleave', hide);
+
+  let rt;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { const w = wrap.clientWidth; if (w && w !== dash.w) { dash.w = w; renderDashboard(); } }, 150);
+  });
+}
+
+/* =====================================================================
    Mulai
    ===================================================================== */
 (function init() {
@@ -1060,6 +1581,8 @@ $('#btnSeed').addEventListener('click', async () => {
   $('#trTanggal').value = todayStr();
   $('#trTanggal').max = todayStr();
   $('#tabs .tab.active').setAttribute('aria-current', 'page');
+  initDashboard();
+  startLive();
   loadAll();
 })();
 })();
